@@ -6,6 +6,8 @@ import (
 	"performance_manager/src/entities"
 )
 
+// The controler should take clean inputs and have no reference to frameworks.
+// It must return a presentation of the data ready to be displayed.
 type AuthController struct {
 	AuthUC brules.AuthUC
 }

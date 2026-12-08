@@ -6,9 +6,16 @@ import (
 	"performance_manager/src/ui"
 )
 
+// making each rote a method under `App` is fine for small applications.
+// Must separate into one handler struct per feature, each holding only the use cases
+// it needs as the app increases.
 type App struct {
 	Auth controllers.AuthController
 	UI   ui.UI
+}
+
+func NewApp(ui ui.UI, authC controllers.AuthController) App {
+	return App{UI: ui, Auth: authC}
 }
 
 func (a App) NewAPI() *http.ServeMux {

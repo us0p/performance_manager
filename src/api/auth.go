@@ -5,8 +5,6 @@ import (
 	"net/http"
 )
 
-type CreateUserOutput struct{}
-
 func (a App) GetRegisterUser(res http.ResponseWriter, req *http.Request) {
 	if err := a.UI.RenderPageTemplate(res, "register.html"); err != nil {
 		log.Println(err)
@@ -25,9 +23,7 @@ func (a App) PostRegisterUser(res http.ResponseWriter, req *http.Request) {
 	if err != nil {
 		log.Println("%s", err)
 		http.Error(res, "Problems creating user", http.StatusConflict)
-		return
 	}
-
 	res.WriteHeader(http.StatusCreated)
 	// should use template fragments instead of a full template for this.
 	// what are the good practices to correclty style server response elements?
@@ -39,4 +35,5 @@ func (a App) GetLogin(res http.ResponseWriter, req *http.Request) {
 		log.Println(err)
 		http.Error(res, "Failed to load template", http.StatusInternalServerError)
 	}
+	return
 }
