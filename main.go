@@ -1,45 +1,17 @@
 package main
 
 import (
-	"html/template"
 	"log"
 	"net/http"
-	"os"
 	"performance_manager/src/api"
 	brules "performance_manager/src/bRules"
 	"performance_manager/src/controllers"
 	"performance_manager/src/database"
 	"performance_manager/src/database/repositories"
+	"performance_manager/src/ui"
 )
 
 func main() {
-	// Should store all the pages of the application. Right now it wires the base template with each page body definition.
-	pageTemplates := map[string]*template.Template{}
-	pages, err := os.ReadDir("templates/pages")
-	if err != nil {
-		log.Fatalf("%s: failed to read template directory.\n", err)
-	}
-
-	for _, page := range pages {
-		// ParseFiles will build one template set with allt the received files. Each file becomes one template inside the set, named after the file's name.
-		// Each file is parsed in order, and the results go to the shared namespace which is a map from name to template.
-		// the map is file's name -> set of named templates (defined by "define" or "block" constructs).
-		// The template returned by ParseFiles points to the first file (index.html in this case).
-		// In the code bellow, we're creating a set with:
-		// - index.html: top-level text of the file.
-		// - body: The body block in index.html which is overrided by the "body" block in the dynamic page.
-		// - register.html: top-level text of the file.
-		// - body: The defined "body" block in register.html file which overrides the "body" block in index.html.
-		//
-		// Name conflicts
-		// - Only the file name is taken, not the path, so templates/index.html e templates/pages/index.html will both have "index.html" as the template name. Wichiever that's parsed last replaces the other silently.
-		// - Same define block in multiple files. since the two files define the "body" block, the last one is wins.
-		pageTemplates[page.Name()] = template.Must(template.ParseFiles(
-			"templates/index.html",
-			"templates/pages/"+page.Name(),
-		))
-	}
-
 	log.Println("Starting database connection...")
 	db, err := database.NewDB()
 	if err != nil {
@@ -63,8 +35,11 @@ func main() {
 	log.Println("Building controllers...")
 	authC := controllers.AuthController{AuthUC: authUc}
 
+	log.Println("Building UI...")
+	ui := ui.NewUI()
+
 	log.Println("Building App...")
-	app := api.App{Auth: authC}
+	app := api.App{Auth: authC, UI: ui}
 
 	server := app.NewAPI()
 

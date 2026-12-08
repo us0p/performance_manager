@@ -4,7 +4,7 @@
 {{define "body"}}
 <div class="full-screen grid-container grid-container--centralized">
 	<h1 class="title">Sign up for Performance Manager</h1>
-	<form method="post" action="/register" class="form-register">
+	<form method="post" action="/register" class="form-register" hx-post="/register">
 		<div class="form-field">
 			<!-- always add id to your input so that you can point the right label to it. The 'for' attribute indicates which input this label is associated with -->
 			<!-- if the user clicks the label, it'll redirect the user cursor to the target input. It improves usability -->
